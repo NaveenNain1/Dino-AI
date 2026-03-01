@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+body{
+     font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.form-input{
+  @apply block bg-white/30 p-1 mt-1 rounded w-full
+}
+.form-group{
+  @apply mt-3
+}
+.btn{
+  @apply p-2 rounded-xl mt-4 w-full cursor-pointer
+}
+.btn-info{
+  @apply bg-blue-400 hover:bg-blue-400/50 active:outline-1
+}
+.btn:disabled{
+  cursor: not-allowed;
+  @apply bg-blue-400/50;
+}
+@keyframes loading {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.animate-up-down {
+  animation: upDown 1.5s ease-in-out infinite;
+}
+
+@keyframes upDown {
+  0% {
+    transform: scale(1.1);
+  }
+  50% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.1);
+  }
+}
