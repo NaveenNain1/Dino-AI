@@ -57,7 +57,7 @@ async function callTool(call){
   }
   if(name == "get_system_apps"){
     const apps = await getApps();
-     sendToolResponse(call.id, call.name, { success: true, apps: apss });
+     sendToolResponse(call.id, call.name, { success: true, apps: apps });
 
   }
 }
