@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
 contextBridge.exposeInMainWorld("electronAudio",{
   sendChunk:(base64Chunk)=>ipcRenderer.send("userAiAssistendAudioChunk",base64Chunk),
   connectGemini:()=>ipcRenderer.invoke("connectGemini"),
+  closeGemini:()=>ipcRenderer.invoke("closeGemini"),
 getGeminiAudio: (callback) => {
     // 1. We wrap the callback to strip the 'event' object (security best practice)
     const subscription = (event, data) => callback(data);
@@ -30,5 +31,6 @@ getGeminiAudio: (callback) => {
     return () => {
       ipcRenderer.removeListener("gemini-audio", subscription);
     };
-  }  
+  },
+  onGeminiClose: (callback)=>ipcRenderer.on("gemini-closed",callback)
 });

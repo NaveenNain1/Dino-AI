@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain,shell } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const { exec } = require("child_process");
-  const { connectGemini, sendAudio } = require("./geminiFullDuplex.cjs");
+  const { connectGemini, sendAudio,closeGemini } = require("./geminiFullDuplex.cjs");
   const { getApps } = require("./systemApps.cjs");
 
 let mainWindow;
@@ -62,6 +62,11 @@ ipcMain.handle('connectGemini',(event)=>{
   connectGemini(mainWindow);
   return [];
 })
+ipcMain.handle('closeGemini',(event)=>{
+  closeGemini(mainWindow);
+  return [];
+})
+
 // send event to react
 ipcMain.on("show-message", (event, data) => {
   console.log("Message from React:", data);

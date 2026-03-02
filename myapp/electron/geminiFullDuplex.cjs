@@ -142,6 +142,7 @@ if (data.toolCall) {
 
 ws.on("close", (code, reason) => {
   console.log(`❌ Gemini closed. Code: ${code}, Reason: ${reason.toString()}`);
+  mainWindow.webContents.send("gemini-closed",reason.toString())
 });
 ws.on("error", (err) => {
   console.error("WebSocket Error:", err);
@@ -173,5 +174,8 @@ function sendAudio(base64) {
   );
   console.log("Chunk send to wss");
 }
+function closeGemini(){
+  ws.close();
+}
 
-module.exports = { connectGemini, sendAudio };
+module.exports = { connectGemini, sendAudio,closeGemini };
