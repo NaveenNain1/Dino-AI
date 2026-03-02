@@ -3,6 +3,7 @@ const path = require("path");
 const fs = require("fs");
 const { exec } = require("child_process");
   const { connectGemini, sendAudio } = require("./geminiFullDuplex.cjs");
+  const { getApps } = require("./systemApps.cjs");
 
 let mainWindow;
 
@@ -39,23 +40,7 @@ ipcMain.handle("get-system-info", async () => {
 ipcMain.handle("get-installed-apps", async () => {
   return new Promise((resolve) => {
 
-    const appsDir = "/Applications";
-
-    fs.readdir(appsDir, (err, files) => {
-      if (err) {
-        console.log(err);
-        return resolve([]);
-      }
-
-      const apps = files
-        .filter(file => file.endsWith(".app"))
-        .map(file => ({
-          name: file.replace(".app", ""),
-          path: path.join(appsDir, file)
-        }));
-
-      resolve(apps);
-    });
+   resolve(getApps());
 
   });
 });

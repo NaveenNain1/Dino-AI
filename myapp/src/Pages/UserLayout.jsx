@@ -22,6 +22,11 @@ const UserLayout = ()=>{
             name:'Devices',
             pathTo:'/user/devices'
         }
+        ,
+        {
+            name:'AI Setting',
+            pathTo:'/user/ai-setting'
+        }
     ]
 return (
     <>
