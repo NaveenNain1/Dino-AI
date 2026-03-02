@@ -4,9 +4,6 @@ let ws;
 let isSpeaking = false;
   const { getApps } = require("./systemApps.cjs");
 let isFunctionCallInProgress = false;
-const API_KEY = "AIzaSyDjS8YjJi37ePLg4CVv27mumCNIW-IqsSQ"
-const model = "gemini-2.5-flash-native-audio-latest";
-const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${API_KEY}`;
 const tools = [
         {
           function_declarations: [
@@ -61,18 +58,21 @@ async function callTool(call){
 
   }
 }
-function connectGemini(mainWindow) {
+function connectGemini(mainWindow,API_KEY,model) {
+
+const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${API_KEY}`;
+
   ws = new WebSocket(
 url
   );
 
   ws.on("open", () => {
     console.log("🟢 Gemini full duplex connected");
-
+    console.log("Using model ",model)
     ws.send(
       JSON.stringify({
         setup: {
-          model: `models/${model}`,
+          model: `${model}`,
           generation_config: {
             response_modalities: ["AUDIO"],
             

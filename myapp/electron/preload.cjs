@@ -17,7 +17,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
   openApp:(path)=>ipcRenderer.invoke("open-app",path),
 
   getAISetting:()=>ipcRenderer.invoke("get-ai-settings"),
-  updateAISetting:()=>ipcRenderer.invoke("write-ai-settings"),
+  updateAISetting:(data)=>ipcRenderer.invoke("write-ai-settings",data),
   
 });
 contextBridge.exposeInMainWorld("electronAudio",{

@@ -7,6 +7,7 @@ import UserLayout from "./Pages/UserLayout";
 import GuestRoute from "./GuestRoute";
 import ProtectedRoute from "./ProtectedRoute";
 import axiosClient from "../axiosClient";
+import AISetting from "./Pages/AISetting";
 
 function App() {
 
@@ -70,6 +71,7 @@ function App() {
 <Route path="system_apps" element={<><SystemApps/></>}/>
 <Route path="contacts" element={<>contacts</>}/>
 <Route path="devices" element={<>devices</>}/>
+<Route path="ai-setting" element={<><AISetting/></>}/>
 
        </Route>
        <Route path="layout-test" element={<UserLayout/>}/>

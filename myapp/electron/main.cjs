@@ -59,7 +59,13 @@ return {
   }
 })
 ipcMain.handle('connectGemini',(event)=>{
-  connectGemini(mainWindow);
+  const setting = readSetting();
+  if(!setting){
+      mainWindow.webContents.send("gemini-closed","Gemini Api key not found! Please update it in AI settings")
+
+    return [];
+  }
+  connectGemini(mainWindow,setting.apiKey,setting.audioModel);
   return [];
 })
 ipcMain.handle('closeGemini',(event)=>{
