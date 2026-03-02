@@ -4,7 +4,7 @@ const fs = require("fs");
 const { exec } = require("child_process");
   const { connectGemini, sendAudio,closeGemini } = require("./geminiFullDuplex.cjs");
   const { getApps } = require("./systemApps.cjs");
-
+  const { initSettingFile,readSetting,writeSetting } = require("./aiSettingFileHandler.cjs");
 let mainWindow;
 
 function createWindow() {
@@ -28,7 +28,7 @@ function createWindow() {
   // mainWindow.loadFile("dist/index.html");
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(()=>{createWindow(); initSettingFile();});
 ipcMain.handle("get-system-info", async () => {
   return {
     platform: process.platform,
@@ -82,3 +82,10 @@ ipcMain.on("open-browser-url",(event,data)=>{
   shell.openExternal(data)
 
 })
+ipcMain.handle("get-ai-settings",(event)=>{
+  return readSetting()
+});
+ipcMain.handle("write-ai-settings",(event,data)=>{
+  writeSetting(data)
+  return {message:'Setting saved in offline!!'};
+});

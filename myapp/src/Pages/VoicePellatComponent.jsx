@@ -10,7 +10,7 @@ const VoicePellatComponent = () => {
   const processorRef = useRef(null);
   const sourceRef = useRef(null);
   const streamRef = useRef(null);
-
+/*
   const startRecording = async () => {
    await window.electronAudio.connectGemini();
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -49,7 +49,76 @@ const VoicePellatComponent = () => {
 
     console.log("🎤 Mic started");
   };
+*/
+const startRecording = async () => {
+    // 1. Initialize the Electron Bridge
+    await window.electronAudio.connectGemini();
+    
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    streamRef.current = stream;
+    setIsRecording(true);
 
+    // 2. Setup Audio Context at 16kHz (Gemini's preferred rate)
+    const audioContext = new AudioContext({ sampleRate: 16000 });
+    audioContextRef.current = audioContext;
+
+    const source = audioContext.createMediaStreamSource(stream);
+    
+    // 3. THE FILTER: Cuts low-end noise (fans, hums, thumps)
+    const voiceFilter = audioContext.createBiquadFilter();
+    voiceFilter.type = 'highpass'; 
+    voiceFilter.frequency.value = 150; // Cut everything below 150Hz
+    voiceFilter.Q.value = 1.0;
+
+    // 4. THE PROCESSOR: 4096 buffer size (~250ms chunks)
+    const processor = audioContext.createScriptProcessor(4096, 1, 1);
+    processorRef.current = processor;
+
+    // CHAIN: Mic -> Filter -> Processor -> Output
+    source.connect(voiceFilter);
+    voiceFilter.connect(processor);
+    processor.connect(audioContext.destination);
+
+    processor.onaudioprocess = (e) => {
+        const input = e.inputBuffer.getChannelData(0);
+        const pcm16 = new Int16Array(input.length);
+        
+        // --- NOISE GATE LOGIC ---
+        let sum = 0;
+        for (let i = 0; i < input.length; i++) {
+            sum += Math.abs(input[i]);
+        }
+        const averageVolume = sum / input.length;
+
+        // If volume is below 0.01 (1%), we send zeros. 
+        // This keeps the stream alive without sending background noise.
+        const isSilent = averageVolume < 0.01; 
+
+        for (let i = 0; i < input.length; i++) {
+            if (isSilent) {
+                pcm16[i] = 0; 
+            } else {
+                // Clamp and convert to 16-bit PCM
+                const s = Math.max(-1, Math.min(1, input[i]));
+                pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+            }
+        }
+
+        // Convert to Base64
+        const base64Chunk = btoa(
+            String.fromCharCode(...new Uint8Array(pcm16.buffer))
+        );
+
+        // Always send to the bridge to prevent "Wake-up Lag"
+        window.electronAudio.sendChunk(base64Chunk);
+        
+        if (!isSilent) {
+            console.log("🎙️ Sending Voice...");
+        }
+    };
+
+    console.log("🎤 Mic started: Filtered and Gate-Active");
+};
   const stopRecording = async() => {
     console.log("🛑 stopping");
     await window.electronAudio.closeGemini();
