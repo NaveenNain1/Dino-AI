@@ -7,6 +7,7 @@ import UserLayout from "./Pages/UserLayout";
 import GuestRoute from "./GuestRoute";
 import ProtectedRoute from "./ProtectedRoute";
 import axiosClient from "../axiosClient";
+import Contacts from "./Pages/Contacts";
 
 function App() {
 
@@ -68,7 +69,7 @@ function App() {
        </>}>
 <Route path="dashboard" element={<>Dashboard</>}/>
 <Route path="system_apps" element={<><SystemApps/></>}/>
-<Route path="contacts" element={<>contacts</>}/>
+<Route path="contacts" element={<><Contacts/></>}/>
 <Route path="devices" element={<>devices</>}/>
 
        </Route>
