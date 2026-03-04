@@ -58,14 +58,14 @@ return {
 }
   }
 })
-ipcMain.handle('connectGemini',(event)=>{
+ipcMain.handle('connectGemini',(event,otherSettings)=>{
   const setting = readSetting();
   if(!setting){
       mainWindow.webContents.send("gemini-closed","Gemini Api key not found! Please update it in AI settings")
 
     return [];
   }
-  connectGemini(mainWindow,setting.apiKey,setting.audioModel);
+  connectGemini(mainWindow,setting.apiKey,setting.audioModel,otherSettings);
   return [];
 })
 ipcMain.handle('closeGemini',(event)=>{
@@ -77,9 +77,9 @@ ipcMain.handle('closeGemini',(event)=>{
 ipcMain.on("show-message", (event, data) => {
   console.log("Message from React:", data);
 });
-ipcMain.on("userAiAssistendAudioChunk", (event, data) => {
+ipcMain.on("userAiAssistendAudioChunk", (event, data,isSpeaking,sendCompleteMessage) => {
   // console.log("IPC sendAudioGemini receir");
-  sendAudio(data)
+  sendAudio(data,isSpeaking,sendCompleteMessage)
 });
 
 

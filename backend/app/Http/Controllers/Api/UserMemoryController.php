@@ -11,11 +11,13 @@ class UserMemoryController extends Controller
     //
     public function store(Request $request){
         $request->validate([
-            'memory'=>'string|required'
+            'memory'=>'string|required',
+            'category'=>'string|required'
         ]);
         UserMemory::create([
             'user_id'=>$request->user()->id,
-            'memory'=>$request->memory
+            'memory'=>$request->memory,
+            'category'=>$request->category
         ]);
         return response()->json([
             'message'=>'Memory saved successfully'

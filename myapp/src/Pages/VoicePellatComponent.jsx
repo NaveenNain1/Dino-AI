@@ -1,18 +1,41 @@
 import { Mic } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import axiosClient from "../../axiosClient";
 
 const VoicePellatComponent = () => {
   const [isRecording, setIsRecording] = useState(false);
   const [isWebSocketConnectionSent, setIsWebSocketConnectionSent] = useState(false);
-
+  const [currentVolume,setCurrentVolume]=useState(0);
   const audioContextRef = useRef(null);
   const processorRef = useRef(null);
   const sourceRef = useRef(null);
   const streamRef = useRef(null);
-/*
+ 
   const startRecording = async () => {
-   await window.electronAudio.connectGemini();
+      let memory;
+        const token = localStorage.getItem('token');
+
+    try{
+        const res = await axiosClient.get("/user/memory",{
+      headers: {
+          'Authorization': `Bearer ${token}`
+      }
+  });
+ memory = res.data.memories;
+    }catch(error){
+ const errorMessage = error.response?.data?.message || 'An unexpected error occurred. Please try again.';
+toast.error(errorMessage)
+return;;
+    }
+    if(!memory){
+      toast.error("Error getting memory")
+  return;;
+    }
+    await window.electronAudio.connectGemini({memory,token});
+    
+
+  //  await window.electronAudio.connectGemini();
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     streamRef.current = stream;
 
@@ -29,10 +52,32 @@ const VoicePellatComponent = () => {
 
     source.connect(processor);
     processor.connect(audioContext.destination);
-
+    let lastSpeakTime =null;
     processor.onaudioprocess = (e) => {
       const input = e.inputBuffer.getChannelData(0);
+// -------- Detect Volume --------
+  let sum = 0;
+  for (let i = 0; i < input.length; i++) {
+    sum += input[i] * input[i];
+  }
 
+  const rms = Math.sqrt(sum / input.length);
+  const volume = rms * 100; // scale for readability
+ let sendCompleteMessage = false;
+  if(volume>4){
+    
+setCurrentVolume("Speaking");
+    lastSpeakTime = Date.now();
+
+  }else{
+    setCurrentVolume("Not-Speaking");
+ if (lastSpeakTime && (Date.now() - lastSpeakTime > 2500)) {
+        sendCompleteMessage=true;
+    }
+ 
+  }
+  // console.log("Volume:", volume);
+  // --------------------------------
       const pcm16 = new Int16Array(input.length);
       for (let i = 0; i < input.length; i++) {
         pcm16[i] = input[i] * 0x7fff;
@@ -43,16 +88,36 @@ const VoicePellatComponent = () => {
       );
 
     //   console.log(base64Chunk);
-      window.electronAudio.sendChunk(base64Chunk);
-      console.log("Bridge sent!!");
+      window.electronAudio.sendChunk(base64Chunk,volume>4,sendCompleteMessage);
+      console.log("Bridge sent!!",sendCompleteMessage);
     };
 
     console.log("🎤 Mic started");
   };
-*/
+ 
+/*
 const startRecording = async () => {
     // 1. Initialize the Electron Bridge
-    await window.electronAudio.connectGemini();
+    let memory;
+        const token = localStorage.getItem('token');
+
+    try{
+        const res = await axiosClient.get("/user/memory",{
+      headers: {
+          'Authorization': `Bearer ${token}`
+      }
+  });
+ memory = res.data.memories;
+    }catch(error){
+ const errorMessage = error.response?.data?.message || 'An unexpected error occurred. Please try again.';
+toast.error(errorMessage)
+return;;
+    }
+    if(!memory){
+      toast.error("Error getting memory")
+  return;;
+    }
+    await window.electronAudio.connectGemini({memory,token});
     
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     streamRef.current = stream;
@@ -119,6 +184,7 @@ const startRecording = async () => {
 
     console.log("🎤 Mic started: Filtered and Gate-Active");
 };
+*/
   const stopRecording = async() => {
     console.log("🛑 stopping");
     await window.electronAudio.closeGemini();
@@ -188,6 +254,7 @@ const startRecording = async () => {
             onClick={startRecording}
           />
         )}
+        {currentVolume}
       </div>
     </div>
   );
